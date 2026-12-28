@@ -384,7 +384,7 @@ namespace KleeneStar.Mcp.WebTool
     (
         "list_permissions",
         "List permissions",
-        "Lists which group holds which policy on a workspace, or on one of its classes. For those who may manage these permissions.",
+        "Lists which group, organization or account holds which policy on a workspace, or on one of its classes. For those who may manage these permissions.",
         McpScopes.ReadStructure,
         McpEffect.Read,
         new McpParameter("workspace", McpType.String, "The key of the workspace.", true),
@@ -409,7 +409,8 @@ namespace KleeneStar.Mcp.WebTool
             {
                 owner = McpContent.Name(workspace.OwnerId ?? workspace.CreatorId),
                 items = CoreHub.PermissionManager.GetAssignments(@class is null ? PermissionScope.Workspace : PermissionScope.Class, (@class?.Id ?? workspace.Id).ToString()).ToList()
-                    .Select(x => new { group = x.Group?.Name ?? CoreHub.GroupManager.GetGroup(x.GroupId)?.Name, policy = x.Policy }).ToList()
+                    .Select(x => (Grant: x, Holder: GrantHolder.Find(x.HolderId)))
+                    .Select(x => new { holder = x.Holder?.Name, kind = x.Holder?.Kind.ToString().ToLowerInvariant(), policy = x.Grant.Policy }).ToList()
             };
         }
     }

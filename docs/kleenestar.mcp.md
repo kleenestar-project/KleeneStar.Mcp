@@ -49,7 +49,7 @@ The tokens are KleeneStar's own and no OAuth access tokens: a client that insist
 |`list_relation_types` |Lists the active types two objects can be related by                                                                                                 |`read:structure`
 |`list_users`          |Lists the active accounts by name, for assigning                                                                                                     |`read:structure`
 |`list_groups`         |Lists the groups with their members                                                                                                                  |`read:structure`
-|`list_permissions`    |Lists which group holds which policy on a workspace, or on one of its classes                                                                        |`read:structure`
+|`list_permissions`    |Lists which group, organization or account holds which policy on a workspace, or on one of its classes                                               |`read:structure`
 |`read_configuration`  |Reads configuration that installed plugins offer for a workspace, for example its automations                                                        |`read:structure`
 
 `get_workflows`, `get_forms`, `list_slas` and `list_permissions` ask for the permission their page in the web interface asks for, `list_groups` for an administrator. `list_users` gives names to everybody but the accounts of a tenant, and the rest of an account to administrators. A plugin adds its configuration with a public sealed `IStructureSource` (`KleeneStar.Core.WebStructure`); `KleeneStar.Automation` ships `automations`.
