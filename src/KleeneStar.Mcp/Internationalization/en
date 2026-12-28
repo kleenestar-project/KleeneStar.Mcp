@@ -1,0 +1,28 @@
+# en-US language resource file
+plugin.name=KleeneStar.Mcp
+plugin.description=MCP server: lets AI clients read and maintain content on behalf of a user.
+mcp.title=MCP
+mcp.description=AI clients connect to KleeneStar through the Model Context Protocol. A client acts as the owner of a personal access token, with the same permissions and security levels as in the web interface. Structure, configuration and administration can be read, never changed.
+mcp.setting=Setting
+mcp.value=Value
+mcp.state=Server
+mcp.address=Address for clients
+mcp.writes=Changing content
+mcp.origins=Allowed web origins
+mcp.origins.none=none (clients outside a browser only)
+mcp.pagesize=Entries per answer
+mcp.bulk=Objects per bulk change
+mcp.attachment=Largest attachment
+mcp.on=on
+mcp.off=off
+mcp.writes.warning=AI clients may change content in this installation, as far as the token and the permissions of its owner allow.
+mcp.configure=These values are set in the file settings/kleenestar.mcp.settings.json. Environment variables take precedence, for example WEBEXPRESS_Plugins__kleenestar.mcp__AllowWrites=true. A change needs a restart. Users create their tokens in their profile.
+mcp.audit=Open the audit log
+mcp.tools=Tools
+mcp.tool=Tool
+mcp.tool.effect=Effect
+mcp.tool.scope=Scope of the token
+mcp.tool.available=Available
+mcp.effect.read=reads
+mcp.effect.write=changes content
+mcp.effect.critical=changes content after a confirmation

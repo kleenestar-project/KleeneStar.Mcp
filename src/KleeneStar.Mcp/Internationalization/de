@@ -1,0 +1,28 @@
+# de-DE language resource file
+plugin.name=KleeneStar.Mcp
+plugin.description=MCP-Server: KI-Clients lesen und pflegen Inhalte im Namen eines Benutzers.
+mcp.title=MCP
+mcp.description=KI-Clients verbinden sich über das Model Context Protocol mit KleeneStar. Ein Client handelt als Inhaber eines persönlichen Zugriffstokens, mit denselben Berechtigungen und Sicherheitsstufen wie in der Weboberfläche. Struktur, Konfiguration und Administration lassen sich lesen, aber nie ändern.
+mcp.setting=Einstellung
+mcp.value=Wert
+mcp.state=Server
+mcp.address=Adresse für Clients
+mcp.writes=Inhalte ändern
+mcp.origins=Erlaubte Web-Ursprünge
+mcp.origins.none=keine (nur Clients außerhalb eines Browsers)
+mcp.pagesize=Einträge je Antwort
+mcp.bulk=Objekte je Massenänderung
+mcp.attachment=Größter Anhang
+mcp.on=ein
+mcp.off=aus
+mcp.writes.warning=KI-Clients dürfen in dieser Installation Inhalte ändern, soweit das Token und die Berechtigungen seines Inhabers es erlauben.
+mcp.configure=Diese Werte stehen in der Datei settings/kleenestar.mcp.settings.json. Umgebungsvariablen haben Vorrang, zum Beispiel WEBEXPRESS_Plugins__kleenestar.mcp__AllowWrites=true. Eine Änderung braucht einen Neustart. Ihre Token legen Benutzer im Profil an.
+mcp.audit=Audit-Protokoll öffnen
+mcp.tools=Werkzeuge
+mcp.tool=Werkzeug
+mcp.tool.effect=Wirkung
+mcp.tool.scope=Bereich des Tokens
+mcp.tool.available=Verfügbar
+mcp.effect.read=liest
+mcp.effect.write=ändert Inhalte
+mcp.effect.critical=ändert Inhalte nach einer Bestätigung
