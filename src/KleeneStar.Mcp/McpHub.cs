@@ -29,6 +29,11 @@ namespace KleeneStar.Mcp
         public static IMcpToolManager ToolManager => _toolManager ??= (ComponentHub ?? CoreHub.ComponentHub)?.GetComponentManager<McpToolManager>();
 
         /// <summary>
+        /// Gets the count of the requests of each access token.
+        /// </summary>
+        public static McpRateLimiter RateLimiter { get; internal set; } = new();
+
+        /// <summary>
         /// Gets or sets the settings; the defaults until the plugin read them.
         /// </summary>
         public static McpSettings Settings { get; set; } = new();

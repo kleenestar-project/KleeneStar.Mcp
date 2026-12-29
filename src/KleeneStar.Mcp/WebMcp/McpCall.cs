@@ -1,3 +1,4 @@
+using KleeneStar.Core.WebContent;
 using KleeneStar.Model.Entities;
 using System;
 using System.Collections.Generic;
@@ -18,7 +19,7 @@ namespace KleeneStar.Mcp.WebMcp
     /// <summary>
     /// One call of a tool: who calls and with which arguments.
     /// </summary>
-    public sealed class McpCall
+    public sealed class McpCall : IObjectArguments
     {
         /// <summary>
         /// The argument a critical call is confirmed by.
@@ -158,10 +159,11 @@ namespace KleeneStar.Mcp.WebMcp
         /// Reads a switch.
         /// </summary>
         /// <param name="name">The argument.</param>
-        /// <returns><see langword="true"/> when it was given as true.</returns>
-        public bool Flag(string name)
+        /// <param name="fallback">The value when it was not given.</param>
+        /// <returns>The value.</returns>
+        public bool Flag(string name, bool fallback = false)
         {
-            return _arguments.TryGetValue(name, out var value) && value.ValueKind == JsonValueKind.True;
+            return _arguments.TryGetValue(name, out var value) ? value.ValueKind == JsonValueKind.True : fallback;
         }
 
         /// <summary>

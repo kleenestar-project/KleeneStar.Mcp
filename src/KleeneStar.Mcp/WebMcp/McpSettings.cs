@@ -43,6 +43,12 @@ namespace KleeneStar.Mcp.WebMcp
         public int MaxAttachmentKilobytes { get; set; } = 5120;
 
         /// <summary>
+        /// Gets or sets the most requests one access token may send within a minute; 0 for any
+        /// number. Every message counts, whatever it asks for.
+        /// </summary>
+        public int MaxRequestsPerMinute { get; set; } = 120;
+
+        /// <summary>
         /// Gets the largest message accepted, in bytes: an attachment in Base64 and its envelope.
         /// </summary>
         public long MaxBodyBytes => (Math.Max(0, MaxAttachmentKilobytes) * 1024L * 4 / 3) + (256 * 1024);

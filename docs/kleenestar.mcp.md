@@ -18,6 +18,8 @@ A **personal access token** as `Authorization: Bearer`; without one the answer i
 
 The tokens are KleeneStar's own and no OAuth access tokens: a client that insists on the OAuth flow of the specification cannot connect. Revoking a token takes effect with the next call.
 
+Each token may send `MaxRequestsPerMinute` requests within any sixty seconds (`McpRateLimiter`). One more is answered with `429`, the header `Retry-After` and the JSON-RPC error `-32000`, before anything of it is read. Every message of a valid token counts, a read or an invalid one included; a refused one does not, so a client that keeps trying is let in as soon as the oldest request is a minute old. Two tokens of one account have a limit each. The requests are counted in memory: each replica counts its own, and a restart begins anew.
+
 `tools/list` offers what the token's scopes cover; calling another tool answers `403` with `insufficient_scope`. The endpoint judges the scopes itself, which is what the core's `[TokenScoped]` says: every MCP message is a `POST`, a read included.
 
 ## Tools
@@ -59,6 +61,8 @@ The tokens are KleeneStar's own and no OAuth access tokens: a client that insist
 |Tool                |Purpose                                                                            |Scope
 |--------------------|-----------------------------------------------------------------------------------|-------------------
 |`create_object`     |Creates an object of a class                                                       |`write:tickets`
+|`create_appointment`|Plans an appointment, a single one or a series (`KleeneStar.Calendar`)             |`write:tickets`
+|`create_poll`       |Creates a poll with its options (`KleeneStar.Poll`)                                |`write:tickets`
 |`update_object`     |Changes the summary, description, assignee, security level or fields of one object |`write:tickets`
 |`move_object`       |Moves an object under another parent of its workspace, or to the top level         |`write:tickets`
 |`transition_object` |Moves an object to another status of its workflow                                  |`write:tickets`
@@ -67,6 +71,15 @@ The tokens are KleeneStar's own and no OAuth access tokens: a client that insist
 |`remove_tags`       |Removes tags from an object                                                        |`write:tickets`
 |`add_relation`      |Relates two objects by a type from list_relation_types                             |`write:tickets`
 |`add_attachment`    |Attaches a file to an object                                                       |`write:tickets`
+
+### Objects of other plugins' kinds
+
+An appointment needs a time and a poll its options, which the core does not know. A plugin lets objects of its kind be created with a public sealed `IObjectKindCreator` (`KleeneStar.Core.WebContent`); the server makes the tool `create_{kind}` of it, and without the plugin there is none. The arguments of every object (workspace, class, summary, description, parent, assignee, security level, fields) are the server's, `class` being needed only when the workspace has several of the kind. The object is written by `ObjectWriter` as with `create_object`; the creator checks its own arguments before that and stores its part afterwards. Should that part fail, the answer names the object, so that the client does not create it twice.
+
+- **`create_appointment`**: `start`, `end`, `timeZone`, `location`, `recurrence` (RFC 5545), `participants` (accounts), `guests`, `resources` (keys of assets), `ignoreConflicts`. A day without a time plans whole days. The caller organizes and attends. A resource that is taken is refused unless `ignoreConflicts` is set; busy participants are named in the answer. A member of a tenant invites colleagues of the own tenant only.
+- **`create_poll`**: `type` (`schedule`, `decision` and what plugins add), `options`, `multipleChoice`, `allowMaybe`, `anonymous`, `hideResults`, `deadline`, `timeZone`. The dates of a schedule poll are written like in its dialog, the days as `2027-01-15`.
+
+Times are taken in ISO 8601 only and refused otherwise, because a client cannot see what a guess made of them. Without `timeZone` they are in the caller's zone.
 
 ### Critical changes
 
@@ -78,7 +91,7 @@ The tokens are KleeneStar's own and no OAuth access tokens: a client that insist
 |`delete_comment`      |Deletes the text of a comment                                                             |`write:tickets`
 |`remove_relation`     |Removes a relation between two objects                                                    |`write:tickets`
 
-Attachments cannot be deleted, as in the web interface. Objects of other plugins' kinds (appointments, polls) can be read and changed, not created. A spreadsheet cannot be written as text.
+Attachments cannot be deleted, as in the web interface. The schedule of an appointment and the options and votes of a poll can neither be read nor changed afterwards; the other tools see the object only. A spreadsheet cannot be written as text.
 
 A tool is a public sealed `IMcpTool` with a public parameterless constructor; any plugin may ship some, for content only.
 
@@ -110,6 +123,7 @@ A deletion and a bulk change reach at most `MaxBulk` objects; a deletion also at
 |`Enabled`                |`true`  |`false`: the address answers `404`
 |`AllowWrites`            |`false` |Whether the changing tools exist
 |`AllowedOrigins`         |none    |Origins of web pages that may call
+|`MaxRequestsPerMinute`   |`120`   |Most requests of one access token within a minute, `0` for any number
 |`MaxPageSize`            |`100`   |Most entries of one answer
 |`MaxBulk`                |`50`    |Most objects of one bulk change or deletion
 |`MaxAttachmentKilobytes` |`5120`  |Largest attachment read or written
@@ -120,4 +134,4 @@ A deletion and a bulk change reach at most `MaxBulk` objects; a deletion also at
 
 - Texts of objects and comments are written by people and reach the model as they are; a text may try to instruct it. The server says so in its instructions, the client has to guard against it.
 - The commit of a transition and the effects of its post functions are not one transaction: when somebody changes the object within the same moment, the transition is refused although a post function may have acted.
-- There is no rate limit of its own.
+- The rate limit holds per replica: behind a load balancer a token reaches up to the limit times the number of replicas. Requests without a valid token are not limited here.

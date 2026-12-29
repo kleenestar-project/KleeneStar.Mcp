@@ -1,7 +1,9 @@
 using KleeneStar.Core;
 using KleeneStar.Core.WebAttribute;
 using KleeneStar.Mcp.WebMcp;
+using KleeneStar.Model.Entities;
 using System;
+using System.Globalization;
 using System.Text;
 using WebExpress.WebCore.WebAttribute;
 using WebExpress.WebCore.WebMessage;
@@ -57,14 +59,29 @@ namespace KleeneStar.Mcp.WWW.Api._1_.Mcp
                 return Respond(McpServer.Error(401, null, -32600, "A personal access token is required."));
             }
 
-            var body = (request as Request)?.Content ?? [];
+            return Answer((request as Request)?.Content ?? [], request.Header.GetValue, request, CoreHub.SessionManager.GetCurrentIdentityId(request), token);
+        }
 
-            if (body.LongLength > settings.MaxBodyBytes)
+        /// <summary>
+        /// Answers a message whose sender is known, unless they send too many or too much.
+        /// </summary>
+        /// <param name="body">The message.</param>
+        /// <param name="header">Returns a header of the request by its name.</param>
+        /// <param name="request">The request.</param>
+        /// <param name="identityId">The owner of the token.</param>
+        /// <param name="token">The token.</param>
+        /// <returns>The answer.</returns>
+        internal static IResponse Answer(byte[] body, Func<string, string> header, IRequest request, Guid identityId, AccessToken token)
+        {
+            // first of all, so that a message refused for another reason counts as well
+            if (McpServer.Limit(token) is { } refusal)
             {
-                return new ResponsePayloadTooLarge();
+                return Respond(refusal);
             }
 
-            return Respond(McpServer.Handle(body, request.Header.GetValue, request, CoreHub.SessionManager.GetCurrentIdentityId(request), token));
+            return body.LongLength > McpHub.Settings.MaxBodyBytes
+                ? new ResponsePayloadTooLarge()
+                : Respond(McpServer.Handle(body, header, request, identityId, token));
         }
 
         /// <summary>
@@ -116,12 +133,18 @@ namespace KleeneStar.Mcp.WWW.Api._1_.Mcp
                 401 => new ResponseUnauthorized(),
                 403 => new ResponseForbidden(),
                 404 => new ResponseNotFound(),
+                429 => new ResponseTooManyRequests(),
                 _ => new ResponseBadRequest()
             };
 
             if (answer.MissingScope is { } scope)
             {
                 response.Header.AddCustomHeader("WWW-Authenticate", $"Bearer error=\"insufficient_scope\", scope=\"{scope}\"");
+            }
+
+            if (answer.RetryAfter is { } seconds)
+            {
+                response.Header.AddCustomHeader("Retry-After", seconds.ToString(CultureInfo.InvariantCulture));
             }
 
             response.Header.CacheControl = "no-store";

@@ -30,6 +30,8 @@
   <ItemGroup>
     <ProjectReference Include="..\KleeneStar.Mcp\KleeneStar.Mcp.csproj" />
     <ProjectReference Include="..\..\..\KleeneStar.Automation\src\KleeneStar.Automation\KleeneStar.Automation.csproj" />
+    <ProjectReference Include="..\..\..\KleeneStar.Calendar\src\KleeneStar.Calendar\KleeneStar.Calendar.csproj" />
+    <ProjectReference Include="..\..\..\KleeneStar.Poll\src\KleeneStar.Poll\KleeneStar.Poll.csproj" />
     <ProjectReference Include="..\..\..\KleeneStar.Core\src\KleeneStar.Core\KleeneStar.Core.csproj" />
     <ProjectReference Include="..\..\..\KleeneStar.Model\src\KleeneStar.Model\KleeneStar.Model.csproj" />
   </ItemGroup>

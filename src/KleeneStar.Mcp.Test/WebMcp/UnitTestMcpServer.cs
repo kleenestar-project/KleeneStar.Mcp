@@ -16,7 +16,7 @@ namespace KleeneStar.Mcp.Test.WebMcp
         /// </summary>
         private static readonly string[] _writes =
         [
-            "add_attachment", "add_comment", "add_relation", "add_tags", "bulk_update_objects", "create_object", "decide_approval", "delete_comment",
+            "add_attachment", "add_comment", "add_relation", "add_tags", "bulk_update_objects", "create_appointment", "create_object", "create_poll", "decide_approval", "delete_comment",
             "delete_object", "move_object", "remove_relation", "remove_tags", "transition_object", "update_object"
         ];
 

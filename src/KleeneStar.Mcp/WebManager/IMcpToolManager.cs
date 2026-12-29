@@ -11,7 +11,8 @@ namespace KleeneStar.Mcp.WebManager
     public interface IMcpToolManager : IComponentManager
     {
         /// <summary>
-        /// Gets every tool, ordered by name.
+        /// Gets every tool, ordered by name: those of the plugins, and one for every kind of
+        /// object a plugin lets create.
         /// </summary>
         IReadOnlyList<IMcpTool> Tools { get; }
 

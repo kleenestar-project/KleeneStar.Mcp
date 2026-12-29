@@ -6,10 +6,11 @@
 
 ## What It Offers
 
-- **Content, read and write** - objects with their fields, relations, comments, attachments, tags, workflow transitions and approval decisions.
+- **Content, read and write** - objects with their fields, relations, comments, attachments, tags, workflow transitions and approval decisions; appointments and polls can be created where their plugins are installed.
 - **Structure, read only** - workspaces, classes, fields, forms, workflows, service levels, automations, accounts, groups and grants. There is no tool that changes them, for administrators either.
 - **The rules of the web interface** - every call acts as the owner of a personal access token and passes the same checks of permissions, security levels, required fields and workflow rules.
 - **Safe changes** - changing is off until the installation allows it; a change names the version it is based on and is refused when somebody was faster; deleting, bulk changes and approval decisions need a second, confirmed call.
+- **A limit per token** - a client that sends too many requests within a minute is refused until it slows down.
 - **Traceable** - every change stands in the history and the audit log under the user's name, marked as made through MCP.
 
 ## Connecting a Client
@@ -34,9 +35,9 @@ Changing content needs `Plugins:kleenestar.mcp:AllowWrites` set to `true` as wel
 
 | Path                                    | Content
 |-----------------------------------------|--------------------------------------------------------------
-| `src/KleeneStar.Mcp/WebMcp`             | Protocol (`McpServer`), tool contract, arguments, confirmations, settings
+| `src/KleeneStar.Mcp/WebMcp`             | Protocol (`McpServer`), tool contract, arguments, confirmations, rate limit, settings
 | `src/KleeneStar.Mcp/WebTool`            | The tools: reading, structure, writing, critical
-| `src/KleeneStar.Mcp/WebManager`         | The catalog of tools and structure sources
+| `src/KleeneStar.Mcp/WebManager`         | The catalog of tools, structure sources and creators of further kinds
 | `src/KleeneStar.Mcp/WWW`                | The endpoint and the settings page
 | `src/KleeneStar.Mcp.Test`               | Tests against an in-memory database
 | `docs/kleenestar.mcp.md`                | Concept and behaviour in detail

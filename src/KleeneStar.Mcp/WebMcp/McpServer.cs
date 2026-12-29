@@ -19,7 +19,8 @@ namespace KleeneStar.Mcp.WebMcp
     /// <param name="Status">The HTTP status.</param>
     /// <param name="Body">The JSON-RPC message, or <see langword="null"/> for none.</param>
     /// <param name="MissingScope">The scope the token lacks, or <see langword="null"/>.</param>
-    public sealed record McpAnswer(int Status, string Body, string MissingScope = null);
+    /// <param name="RetryAfter">The seconds to wait before the next request, or <see langword="null"/>.</param>
+    public sealed record McpAnswer(int Status, string Body, string MissingScope = null, int? RetryAfter = null);
 
     /// <summary>
     /// Answers the messages of the protocol: revision 2026-07-28, where every request carries
@@ -50,6 +51,25 @@ namespace KleeneStar.Mcp.WebMcp
             Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
             Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) }
         };
+
+        /// <summary>
+        /// Counts a request against the limit of its token, before anything of it is read.
+        /// </summary>
+        /// <param name="token">The token.</param>
+        /// <returns>The refusal, or <see langword="null"/> when the request may proceed.</returns>
+        public static McpAnswer Limit(AccessToken token)
+        {
+            var limit = McpHub.Settings.MaxRequestsPerMinute;
+
+            if (McpHub.RateLimiter.Take(token.Id, limit, TimeSpan.FromMilliseconds(Environment.TickCount64)) is not { } wait)
+            {
+                return null;
+            }
+
+            var seconds = (int)Math.Ceiling(wait.TotalSeconds);
+
+            return Error(429, null, -32000, $"Too many requests: this access token may send {limit} within a minute. Try again in {seconds} seconds.") with { RetryAfter = seconds };
+        }
 
         /// <summary>
         /// Answers a message.

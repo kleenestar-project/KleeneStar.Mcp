@@ -90,6 +90,7 @@ namespace KleeneStar.Mcp.WWW.Settings.Mcp
             Row("mcp.address", address);
             Row("mcp.writes", Translate(settings.AllowWrites ? "mcp.on" : "mcp.off"));
             Row("mcp.origins", origins);
+            Row("mcp.ratelimit", settings.MaxRequestsPerMinute > 0 ? Number(settings.MaxRequestsPerMinute) : Translate("mcp.ratelimit.none"));
             Row("mcp.pagesize", Number(settings.MaxPageSize));
             Row("mcp.bulk", Number(settings.MaxBulk));
             Row("mcp.attachment", Number(settings.MaxAttachmentKilobytes) + " KB");

@@ -1,8 +1,12 @@
+using KleeneStar.Calendar;
+using KleeneStar.Core.WebContent;
 using KleeneStar.Core.WebManager;
+using KleeneStar.Mcp.WebManager;
 using KleeneStar.Mcp.WebMcp;
 using KleeneStar.Model;
 using KleeneStar.Model.Entities;
 using KleeneStar.Model.Settings;
+using KleeneStar.Poll;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using System.Collections.Concurrent;
@@ -11,12 +15,13 @@ using System.Text;
 using System.Text.Json;
 using WebExpress.WebCore;
 using WebExpress.WebCore.WebComponent;
+using WebExpress.WebCore.WebPlugin;
 
 namespace KleeneStar.Mcp.Test.Fixture
 {
     /// <summary>
-    /// Wires the core and this plugin to an isolated in-memory database and speaks the protocol
-    /// to the server the way a client does.
+    /// Wires the core, this plugin and those bringing further kinds of objects to an isolated
+    /// in-memory database and speaks the protocol to the server the way a client does.
     /// </summary>
     internal static class McpHubFixture
     {
@@ -66,7 +71,7 @@ namespace KleeneStar.Mcp.Test.Fixture
                 ConnectionString = database
             };
 
-            foreach (var hub in new[] { typeof(CoreHub), typeof(McpHub) })
+            foreach (var hub in new[] { typeof(CoreHub), typeof(McpHub), typeof(CalendarHub), typeof(PollHub) })
             {
                 foreach (var field in hub.GetFields(BindingFlags.NonPublic | BindingFlags.Static))
                 {
@@ -82,6 +87,18 @@ namespace KleeneStar.Mcp.Test.Fixture
             }
 
             McpHub.Settings = new McpSettings { AllowWrites = writes, MaxBulk = 5 };
+            McpHub.RateLimiter = new McpRateLimiter();
+
+            // found the way a host finds them, so a creator that breaks the convention is missing here too
+            using var creators = new PluginTypeCatalog<IObjectKindCreator>(x => x.Kind);
+
+            creators.Collect(typeof(CalendarHub).Assembly);
+            creators.Collect(typeof(PollHub).Assembly);
+
+            foreach (var creator in creators.Items)
+            {
+                ((McpToolManager)McpHub.ToolManager).Register(creator);
+            }
 
             Guid category = Guid.NewGuid(), open = Guid.NewGuid(), done = Guid.NewGuid(), workflow = Guid.NewGuid(), status = Guid.NewGuid(), password = Guid.NewGuid();
 

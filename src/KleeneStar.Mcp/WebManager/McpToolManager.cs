@@ -1,5 +1,7 @@
+using KleeneStar.Core.WebContent;
 using KleeneStar.Core.WebStructure;
 using KleeneStar.Mcp.WebMcp;
+using KleeneStar.Mcp.WebTool;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -12,12 +14,14 @@ namespace KleeneStar.Mcp.WebManager
 {
     /// <summary>
     /// The open catalog of the tools: every <b>public sealed</b> <see cref="IMcpTool"/> with a
-    /// public parameterless constructor of every plugin, and every <see cref="IStructureSource"/>.
+    /// public parameterless constructor of every plugin, every <see cref="IStructureSource"/>, and
+    /// every <see cref="IObjectKindCreator"/>, which becomes the tool <c>create_{kind}</c>.
     /// </summary>
     public sealed class McpToolManager : IMcpToolManager
     {
         private readonly PluginTypeCatalog<IMcpTool> _tools = new(x => x.Name);
         private readonly PluginTypeCatalog<IStructureSource> _sources = new(x => x.Key);
+        private readonly PluginTypeCatalog<IObjectKindCreator> _creators = new(x => x.Kind);
 
         /// <summary>
         /// Initializes a new instance of the class. Invoked by WebExpress via reflection.
@@ -31,6 +35,7 @@ namespace KleeneStar.Mcp.WebManager
             {
                 _tools.Attach(componentHub, httpServerContext);
                 _sources.Attach(componentHub, httpServerContext);
+                _creators.Attach(componentHub, httpServerContext);
             }
             else
             {
@@ -40,9 +45,13 @@ namespace KleeneStar.Mcp.WebManager
         }
 
         /// <summary>
-        /// Gets every tool, ordered by name.
+        /// Gets every tool, ordered by name. A tool a plugin ships itself stands before the one
+        /// made for a kind.
         /// </summary>
-        public IReadOnlyList<IMcpTool> Tools => [.. _tools.Items.OrderBy(x => x.Name, StringComparer.Ordinal)];
+        public IReadOnlyList<IMcpTool> Tools => [.. _tools.Items
+            .Concat(_creators.Items.Select(x => new CreateKindTool(x)))
+            .DistinctBy(x => x.Name, StringComparer.OrdinalIgnoreCase)
+            .OrderBy(x => x.Name, StringComparer.Ordinal)];
 
         /// <summary>
         /// Gets the configuration other plugins let read, ordered by key.
@@ -56,7 +65,9 @@ namespace KleeneStar.Mcp.WebManager
         /// <returns>The tool, or <see langword="null"/>.</returns>
         public IMcpTool GetTool(string name)
         {
-            return string.IsNullOrWhiteSpace(name) ? null : _tools.Find(name);
+            return string.IsNullOrWhiteSpace(name)
+                ? null
+                : _tools.Find(name) ?? Tools.FirstOrDefault(x => string.Equals(x.Name, name.Trim(), StringComparison.OrdinalIgnoreCase));
         }
 
         /// <summary>
@@ -69,12 +80,22 @@ namespace KleeneStar.Mcp.WebManager
         }
 
         /// <summary>
+        /// Registers a creator that is no type of its own.
+        /// </summary>
+        /// <param name="creator">The creator.</param>
+        public void Register(IObjectKindCreator creator)
+        {
+            _creators.Register(creator);
+        }
+
+        /// <summary>
         /// Stops following the plugins.
         /// </summary>
         public void Dispose()
         {
             _tools.Dispose();
             _sources.Dispose();
+            _creators.Dispose();
         }
     }
 }

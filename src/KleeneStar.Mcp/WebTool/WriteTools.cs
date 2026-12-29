@@ -25,7 +25,7 @@ namespace KleeneStar.Mcp.WebTool
     (
         "create_object",
         "Create object",
-        "Creates an object of a class. Read the class with get_class first; required fields have to be given.",
+        "Creates an object of a class. Read the class with get_class first; required fields have to be given. An appointment or a poll has a tool of its own.",
         McpScopes.WriteContent,
         McpEffect.Write,
         new McpParameter("workspace", McpType.String, "The key of the workspace.", true),
@@ -52,7 +52,9 @@ namespace KleeneStar.Mcp.WebTool
             // an object of another plugin's kind needs more than the core knows, a date or options
             if (@class.Kind is not (ObjectKind.Document or ObjectKind.Blog or ObjectKind.Issue or ObjectKind.Asset))
             {
-                throw new McpToolException($"Objects of the kind '{@class.Kind}' cannot be created this way.");
+                throw new McpToolException(McpHub.ToolManager.GetTool(CreateKindTool.NameOf(@class.Kind)) is { } tool
+                    ? $"Objects of the kind '{@class.Kind}' are created by {tool.Name}."
+                    : $"Objects of the kind '{@class.Kind}' cannot be created this way.");
             }
 
             if (call.Text("description") is { Length: > 0 } && string.Equals(@class.Renderer, "spreadsheet", StringComparison.OrdinalIgnoreCase))
