@@ -88,7 +88,7 @@ Times are taken in ISO 8601 only and refused otherwise, because a client cannot 
 |`delete_object`       |Deletes an object for good, with its comments, attachments and relations                  |`write:tickets`
 |`bulk_update_objects` |Sets the same assignee, security level or fields on several objects, or adds tags to them |`write:tickets`
 |`decide_approval`     |Approves or rejects an approval that waits for the caller                                 |`write:tickets`
-|`delete_comment`      |Deletes the text of a comment                                                             |`write:tickets`
+|`delete_comment`      |Deletes the text of a comment the caller wrote                                            |`write:tickets`
 |`remove_relation`     |Removes a relation between two objects                                                    |`write:tickets`
 
 Attachments cannot be deleted, as in the web interface. The schedule of an appointment and the options and votes of a poll can neither be read nor changed afterwards; the other tools see the object only. A spreadsheet cannot be written as text.

@@ -369,7 +369,8 @@ namespace KleeneStar.Mcp.WebTool
                 throw new McpToolException("There is no such comment.");
             }
 
-            McpContent.Demand(ContentAuthorization.MayWrite(@object, call.Request, typeof(ObjectCommentPermission)));
+            McpContent.Demand(comment.AuthorId == CoreHub.SessionManager.GetCurrentIdentityId(call.Request)
+                && ContentAuthorization.MayWrite(@object, call.Request, typeof(ObjectCommentPermission)));
 
             return comment;
         }

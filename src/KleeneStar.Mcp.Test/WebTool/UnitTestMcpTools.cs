@@ -406,6 +406,30 @@ namespace KleeneStar.Mcp.Test.WebTool
         }
 
         /// <summary>
+        /// The comment of somebody else is not deleted, whatever the caller may do with the object.
+        /// </summary>
+        [Fact]
+        public void DeleteComment_OfSomebodyElse_IsRefused()
+        {
+            McpHubFixture.Initialize(nameof(DeleteComment_OfSomebodyElse_IsRefused));
+
+            var added = McpHubFixture.Call("add_comment", new { @object = "DEV-1", text = "Hello" });
+
+            Assert.False(added.Failed, added.Text);
+
+            var comment = added.Result.GetProperty("id").GetGuid();
+
+            using (var db = InMemoryDbContextFactory.Create(nameof(DeleteComment_OfSomebodyElse_IsRefused)))
+            {
+                db.Comments.Single(x => x.Id == comment).AuthorId = McpHubFixture.OtherId;
+                db.SaveChanges();
+            }
+
+            Assert.Throws<McpToolException>(() => Refused("delete_comment", new { comment }, () => { }));
+            Assert.NotEqual(CommentState.Deleted, CoreHub.CommentManager.GetComment(comment).State);
+        }
+
+        /// <summary>
         /// A decision counts only for the object as it was shown when it was confirmed.
         /// </summary>
         [Fact]
