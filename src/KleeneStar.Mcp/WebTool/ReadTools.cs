@@ -22,7 +22,7 @@ namespace KleeneStar.Mcp.WebTool
     (
         "search_objects",
         "Search objects",
-        "Finds objects by a WQL query, by a saved search or by words in the summary. WQL examples: Assignee = 'Max', Summary ~ 'login', ~ 'login' (any text of the object, best matches first), State = 'Open', isOpen() or isDone() (not finished or finished, whatever the state is called), hasLabel('urgent'), linkedTo('DEV-1'), order by Updated desc. Archived objects are left out.",
+        "Finds objects by a WQL query, by a saved search or by words in the summary. WQL examples: Assignee = 'Max', Summary ~ 'login', ~ 'login' (any text of the object, best matches first), State = 'Open', isOpen() or isDone() (not finished or finished, whatever the state is called), hasLabel('urgent'), slaBreached() or slaAtRisk() (a service level is missed or about to be), linkedTo('DEV-1'), order by Updated desc. Archived objects are left out.",
         McpScopes.ReadContent,
         McpEffect.Read,
         new McpParameter("wql", McpType.String, "A WQL condition."),
