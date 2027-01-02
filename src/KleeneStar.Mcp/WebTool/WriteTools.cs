@@ -217,6 +217,10 @@ namespace KleeneStar.Mcp.WebTool
 
             var write = new ObjectWrite { Values = values };
 
+            // the values are written with the commit of the move, so a unique one is kept still
+            // until that is written and not only while the writer runs
+            using var held = values.Count > 0 ? ObjectWriteRules.HoldUnique(@object.ClassId) : null;
+
             // refused before anything happens when a value does not fit
             ObjectWriter.Preview(@object, write, call.IdentityId);
 

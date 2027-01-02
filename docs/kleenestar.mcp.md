@@ -103,7 +103,7 @@ Password hashes, tokens, subjects of external sources, storage paths and the val
 
 - **Switch.** `AllowWrites` is `false` as shipped. Then the changing tools are neither listed nor callable.
 - **Version.** `get_object` returns `version`, the number of the last commit. `update_object`, `transition_object` and `move_object` have to name it. It is compared in the transaction that writes (moving: before it, with the parent compared under the lock of the hierarchy). A conflict writes nothing. Comments, attachments and tags are only added to or taken from, so they overwrite nothing unseen.
-- **Rules.** `ObjectWriter` checks fields, required and unique values, references, parents and security levels; transitions run through `WorkflowManager` with guards, validators and post functions.
+- **Rules.** `ObjectWriter` checks fields, required and unique values, references, parents and security levels; transitions run through `WorkflowManager` with guards, validators and post functions. A transition that carries values writes both in one commit and holds `ObjectWriteRules.HoldUnique` until that is written.
 - **Attribution.** The change is the user's; its commit and its audit events carry the origin `Mcp`, the audit events the tool as agent (`mcp:update_object`).
 
 ### Confirmation

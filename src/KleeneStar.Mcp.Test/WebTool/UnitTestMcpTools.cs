@@ -226,6 +226,66 @@ namespace KleeneStar.Mcp.Test.WebTool
         }
 
         /// <summary>
+        /// A move that carries a unique value keeps it still until its commit is written, and a
+        /// taken one refuses the move. What the post functions changed about the object stays
+        /// when the values are written after them.
+        /// </summary>
+        [Fact]
+        public void Transition_KeepsAUniqueValueUntilItIsWritten()
+        {
+            const string database = nameof(Transition_KeepsAUniqueValueUntilItIsWritten);
+
+            McpHubFixture.Initialize(database);
+
+            using (var db = InMemoryDbContextFactory.Create(database))
+            {
+                db.Fields.Single(x => x.Name == "Cause").Unique = true;
+                db.Transitions.Single(x => x.Name == "Close").PostFunctionKeys = ["assign.to.actor"];
+                db.Objects.Single(x => x.Key == "DEV-1").AssigneeId = null;
+                db.SaveChanges();
+            }
+
+            var taken = McpHubFixture.Call("create_object", new { workspace = "DEV", @class = "Ticket", summary = "First", fields = new { Cause = "power" } });
+
+            Assert.False(taken.Failed, taken.Text);
+
+            var version = Version("DEV-1");
+            var refused = McpHubFixture.Call("transition_object", new { @object = "DEV-1", version, status = "Done", fields = new { Cause = "power" } });
+
+            Assert.True(refused.Failed);
+            Assert.Contains("already used", refused.Text);
+            Assert.Equal(version, Version("DEV-1"));
+
+            using var entered = new ManualResetEventSlim();
+            var waited = false;
+            var classId = CoreHub.ObjectManager.GetObjectByKey("DEV-1").ClassId;
+
+            void Closing(object sender, CommitClosingEventArgs e)
+            {
+                // somebody else who wants to write a unique value now has to wait
+                new Thread(() => { using (ObjectWriteRules.HoldUnique(classId)) { entered.Set(); } }) { IsBackground = true }.Start();
+                waited = !entered.Wait(TimeSpan.FromMilliseconds(300), TestContext.Current.CancellationToken);
+            }
+
+            CoreHub.CommitManager.CommitClosing += Closing;
+
+            try
+            {
+                var moved = McpHubFixture.Call("transition_object", new { @object = "DEV-1", version, status = "Done", fields = new { Cause = "cable" } });
+
+                Assert.False(moved.Failed, moved.Text);
+            }
+            finally
+            {
+                CoreHub.CommitManager.CommitClosing -= Closing;
+            }
+
+            Assert.True(waited, "the value was up for grabs before it was written");
+            Assert.True(entered.Wait(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken), "the lock was not released");
+            Assert.Equal(McpHubFixture.UserId, CoreHub.ObjectManager.GetObjectByKey("DEV-1").AssigneeId);
+        }
+
+        /// <summary>
         /// Objects are created, tagged, commented and given files.
         /// </summary>
         [Fact]
